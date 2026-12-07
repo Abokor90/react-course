@@ -357,29 +357,27 @@ Conditional rendering means the JSX changes depending on state or props. React h
 - **`&&`:** Show something only when a condition is true.
 - **Early `return`:** Exit the component early and return different content.
 
-  ```markdown
-  // Two outcomes: ternary
-  {
+```javascript
+// Two outcomes: ternary
+{
   messages.length === 0 ? (
-
-  <p>You have no messages</p>
+    <p>You have no messages</p>
   ) : (
-  <p>You have {messages.length} messages</p>
+    <p>You have {messages.length} messages</p>
   );
-  }
+}
 
-  // One outcome (show or nothing): &&
-  {
+// One outcome (show or nothing): &&
+{
   isOpen && (
-
-  <ul>
+    <ul>
       {messages.map((message) => (
-          <li key={message.id}>{message.text}</li>
+        <li key={message.id}>{message.text}</li>
       ))}
-  </ul>
+    </ul>
   );
-  }
-  ```
+}
+```
 
 - {} only accepts expressions, so if statements can't go directly inside JSX. A ternary and && are expressions. An if goes above the return (an early return).
   && is a gate: only what's directly to its right - appears and disappears. Whatever should be hidden (the whole <ul>, with its .map() inside) has to be behind it.
@@ -389,15 +387,15 @@ Conditional rendering means the JSX changes depending on state or props. React h
 
 && doesn't return true or false. It returns the left side itself when the left side is falsy. React skips false, null, and undefined, but it displays numbers.
 
-```markdown
+```javascript
 // BUG: when the array is empty, [].length is 0, and "0" appears on the page
 {
-messages.length && <button>Clear all</button>;
+  messages.length && <button>Clear all</button>;
 }
 
 // SAFE: a comparison always gives a real true or false
 {
-messages.length > 0 && <button>Clear all</button>;
+  messages.length > 0 && <button>Clear all</button>;
 }
 ```
 
@@ -407,13 +405,13 @@ messages.length > 0 && <button>Clear all</button>;
 
 Clearing everything doesn't need .filter() or an id. Give the setter an empty array:
 
-```markdown
-    function handleClearAll() {
-        setMessages([]);
-    }
+```javascript
+function handleClearAll() {
+  setMessages([]);
+}
 
-    // No value to pass, so pass the function itself (no parentheses, no arrow)
-    <button onClick={handleClearAll}>Clear all</button>;
+// No value to pass, so pass the function itself (no parentheses, no arrow)
+<button onClick={handleClearAll}>Clear all</button>;
 ```
 
 ### Habits
@@ -515,12 +513,12 @@ If you write this code directly in the component, it runs again on every redraw.
 
 useEffect takes two things: a function (the code to run) and an array (when to run it).
 
-```markdown
-    import { useEffect } from "react";
+```javascript
+import { useEffect } from 'react';
 
-    useEffect(() => {
-        document.title = "Count: " + count; // the extra job goes INSIDE the function
-    }, [count]); // the array decides WHEN it runs
+useEffect(() => {
+  document.title = 'Count: ' + count; // the extra job goes INSIDE the function
+}, [count]); // the array decides WHEN it runs
 ```
 
 #### The array decides when it runs
@@ -541,18 +539,18 @@ useEffect takes two things: a function (the code to run) and an array (when to r
 
 Some effects start something that keeps running, like a timer. Return a function from the effect, and React runs it when the component leaves the screen. Think of a tap: the effect turns it on, and the cleanup turns it off.
 
-```markdown
-    useEffect(() => {
-        // Start a timer that runs every 1000 ms (1 second)
-        const id = setInterval(() => {
-        setSeconds((s) => s + 1); // use this form inside timers
-    }, 1000);
+```javascript
+useEffect(() => {
+  // Start a timer that runs every 1000 ms (1 second)
+  const id = setInterval(() => {
+    setSeconds((s) => s + 1); // use this form inside timers
+  }, 1000);
 
-    // Cleanup: stop the timer when the component goes away
-    return () => {
-        clearInterval(id);
-        };
-    }, []);
+  // Cleanup: stop the timer when the component goes away
+  return () => {
+    clearInterval(id);
+  };
+}, []);
 ```
 
 Without the cleanup, the timer keeps running in the background after the component is hidden.
@@ -571,17 +569,17 @@ Without the cleanup, the timer keeps running in the background after the compone
 
 - Getting data is a side effect, so it goes inside useEffect with [] (run one time, when the component first appears).
 
-```markdown
+```javascript
 useEffect(() => {
-    // The function given to useEffect cannot be async,
-    // so we write a small async function INSIDE it and call it.
-    async function loadUsers() {
-        const response = await fetch("https://jsonplaceholder.typicode.com/users");
-        const data = await response.json(); // turn the answer into a JS array/object
-        setUsers(data); // put it in state so the screen updates
-    }
+  // The function given to useEffect cannot be async,
+  // so we write a small async function INSIDE it and call it.
+  async function loadUsers() {
+    const response = await fetch('https://jsonplaceholder.typicode.com/users');
+    const data = await response.json(); // turn the answer into a JS array/object
+    setUsers(data); // put it in state so the screen updates
+  }
 
-    loadUsers(); // writing the function is not enough, you must CALL it
+  loadUsers(); // writing the function is not enough, you must CALL it
 }, []);
 ```
 
@@ -593,38 +591,37 @@ With no array, the effect runs after every redraw. The data arrives, setUsers ch
 
 ### Three states of a data page
 
-| State           | Initial Value | Meaning                 |
-| --------------- | ------------- | ----------------------- |
-| `users`     | `[]`    | The data                |
-| `isLoading` | `true`    | Are we still waiting?   |
-| `error`     | `null`    | Did something go wrong? |
+| State       | Initial Value | Meaning                 |
+| ----------- | ------------- | ----------------------- |
+| `users`     | `[]`          | The data                |
+| `isLoading` | `true`        | Are we still waiting?   |
+| `error`     | `null`        | Did something go wrong? |
 
 - isLoading starts true, because when the page opens, the data has not arrived yet.
 - Without a loading check, the empty list would flash "No users yet" while the data is on the way. That is a lie to the user.
 
 ### Handling errors
 
-```markdown
-    async function loadUsers() {
-    try {
-    const response = await fetch("...");
-    
-        // fetch does NOT fail on "not found" (404). We check it ourselves.
-        if (!response.ok) {
-          throw new Error("Could not load users");
-        }
-    
-        const data = await response.json();
-        setUsers(data);
-    
-    } catch (err) {
-        console.log(err.message); // for the developer
-        setError("Could not load users. Please try again."); // for the user
+```javascript
+async function loadUsers() {
+  try {
+    const response = await fetch('...');
+
+    // fetch does NOT fail on "not found" (404). We check it ourselves.
+    if (!response.ok) {
+      throw new Error('Could not load users');
     }
-    
-    // OUTSIDE try and catch, so it runs in both cases
-    setIsLoading(false);
-    }
+
+    const data = await response.json();
+    setUsers(data);
+  } catch (err) {
+    console.log(err.message); // for the developer
+    setError('Could not load users. Please try again.'); // for the user
+  }
+
+  // OUTSIDE try and catch, so it runs in both cases
+  setIsLoading(false);
+}
 ```
 
 - If something fails in try, the code jumps to catch and skips the rest of try. If setIsLoading(false) was inside try, the user would see "Loading..." forever after a failure.
@@ -637,6 +634,7 @@ With no array, the effect runs after every redraw. The data arrives, setUsers ch
 
 ### Showing the right thing
 
+````javascript
 ```markdown
 {isLoading && <p>Loading...</p>}
 {error && <p>{error}</p>}
@@ -645,6 +643,8 @@ With no array, the effect runs after every redraw. The data arrives, setUsers ch
 
   <li key={user.id}>{user.name}</li>
 ))}
+````
+
 ```
 
 ## JSON rules
@@ -656,3 +656,4 @@ With no array, the effect runs after every redraw. The data arrives, setUsers ch
 ### Reading is not saving
 
 fetch only reads data. State is only memory for the open page, so a new item added from a form disappears when you reload. To save changes for real, you need a backend and a database.
+```
