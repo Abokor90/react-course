@@ -1,14 +1,12 @@
-import { useState } from "react";
-import Timer from "./10-effects/practice/Timer";
+import UserList from "./11-fetching/practice/UserList";
 
 function App() {
-  const [showTimer, setShowTimer] = useState(true);
 
 
   return (
     <div>
-      <button onClick={() => setShowTimer(!showTimer)}>{showTimer ? "Hide" : "Show"}</button>
-      {showTimer && <Timer />}
+
+      <UserList />
     </div>
   );
 }

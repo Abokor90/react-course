@@ -517,7 +517,7 @@ useEffect takes two things: a function (the code to run) and an array (when to r
 
 ```markdown
     import { useEffect } from "react";
-    
+
     useEffect(() => {
         document.title = "Count: " + count; // the extra job goes INSIDE the function
     }, [count]); // the array decides WHEN it runs
@@ -547,7 +547,7 @@ Some effects start something that keeps running, like a timer. Return a function
         const id = setInterval(() => {
         setSeconds((s) => s + 1); // use this form inside timers
     }, 1000);
-    
+
     // Cleanup: stop the timer when the component goes away
     return () => {
         clearInterval(id);
@@ -562,3 +562,97 @@ Without the cleanup, the timer keeps running in the background after the compone
 - Inside a timer, use setSeconds((s) => s + 1) so you always add to the latest value.
 - A gate such as {showTimer && <Timer />} controls only what is directly to its right.
 - A button label should say what clicking will do ("Hide" when the thing is visible).
+
+# 10. Data Fetching, Loading and Error States
+
+### The idea
+
+- Real apps keep their data on a server. The app asks for it with a request to an API (a web address), and the server answers with data, usually in JSON format. In JavaScript we do this with fetch.
+
+- Getting data is a side effect, so it goes inside useEffect with [] (run one time, when the component first appears).
+
+```markdown
+useEffect(() => {
+// The function given to useEffect cannot be async,
+// so we write a small async function INSIDE it and call it.
+async function loadUsers() {
+const response = await fetch("https://jsonplaceholder.typicode.com/users");
+const data = await response.json(); // turn the answer into a JS array/object
+setUsers(data); // put it in state so the screen updates
+}
+
+loadUsers(); // writing the function is not enough, you must CALL it
+}, []);
+```
+
+**await** means "wait here until the answer arrives". The users state starts as an empty array [] so .map() works from the first moment.
+
+### Why [] and not no array
+
+With no array, the effect runs after every redraw. The data arrives, setUsers changes state, the component redraws, the effect runs again, and so on forever. [] stops that loop.
+
+### Three states of a data page
+
+| State           | Initial Value | Meaning                 |
+| --------------- | ------------- | ----------------------- |
+| \*\*`users`     | `[]`\*\*      | The data                |
+| \*\*`isLoading` | `true`\*\*    | Are we still waiting?   |
+| \*\*`error`     | `null`\*\*    | Did something go wrong? |
+
+- isLoading starts true, because when the page opens, the data has not arrived yet.
+- Without a loading check, the empty list would flash "No users yet" while the data is on the way. That is a lie to the user.
+
+### Handling errors
+
+```markdown
+async function loadUsers() {
+try {
+const response = await fetch("...");
+
+    // fetch does NOT fail on "not found" (404). We check it ourselves.
+    if (!response.ok) {
+      throw new Error("Could not load users");
+    }
+
+    const data = await response.json();
+    setUsers(data);
+
+} catch (err) {
+console.log(err.message); // for the developer
+setError("Could not load users. Please try again."); // for the user
+}
+
+// OUTSIDE try and catch, so it runs in both cases
+setIsLoading(false);
+}
+```
+
+- If something fails in try, the code jumps to catch and skips the rest of try. If setIsLoading(false) was inside try, the user would see "Loading..." forever after a failure.
+
+- catch is plain JavaScript. Don't write JSX there. Save the message with the setter, and show it in the page with {error && <p>{error}</p>}.
+
+- err.message can be different words: your own (from throw new Error(...)), or the browser's (like "Failed to fetch" when the server name does not exist).
+
+- The Vite dev server answers unknown addresses with the main page, so a wrong file name gives Unexpected token '<' ... is not valid JSON. The error handling still works. Show the user one friendly sentence, and keep the technical message in the console.
+
+### Showing the right thing
+
+```markdown
+{isLoading && <p>Loading...</p>}
+{error && <p>{error}</p>}
+{!isLoading && !error && users.length === 0 && <p>No users yet</p>}
+{!isLoading && !error && users.map((user) => (
+
+  <li key={user.id}>{user.name}</li>
+))}
+```
+
+## JSON rules
+
+- Names and text in double quotes ("title": "Rice"), numbers without quotes.
+- No comma after the last item.
+  Files in the public folder are served as they are (/expenses.json).
+
+### Reading is not saving
+
+fetch only reads data. State is only memory for the open page, so a new item added from a form disappears when you reload. To save changes for real, you need a backend and a database.
