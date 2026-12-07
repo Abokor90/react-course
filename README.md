@@ -573,15 +573,15 @@ Without the cleanup, the timer keeps running in the background after the compone
 
 ```markdown
 useEffect(() => {
-// The function given to useEffect cannot be async,
-// so we write a small async function INSIDE it and call it.
-async function loadUsers() {
-const response = await fetch("https://jsonplaceholder.typicode.com/users");
-const data = await response.json(); // turn the answer into a JS array/object
-setUsers(data); // put it in state so the screen updates
-}
+    // The function given to useEffect cannot be async,
+    // so we write a small async function INSIDE it and call it.
+    async function loadUsers() {
+        const response = await fetch("https://jsonplaceholder.typicode.com/users");
+        const data = await response.json(); // turn the answer into a JS array/object
+        setUsers(data); // put it in state so the screen updates
+    }
 
-loadUsers(); // writing the function is not enough, you must CALL it
+    loadUsers(); // writing the function is not enough, you must CALL it
 }, []);
 ```
 
@@ -595,9 +595,9 @@ With no array, the effect runs after every redraw. The data arrives, setUsers ch
 
 | State           | Initial Value | Meaning                 |
 | --------------- | ------------- | ----------------------- |
-| \*\*`users`     | `[]`\*\*      | The data                |
-| \*\*`isLoading` | `true`\*\*    | Are we still waiting?   |
-| \*\*`error`     | `null`\*\*    | Did something go wrong? |
+| `users`     | `[]`    | The data                |
+| `isLoading` | `true`    | Are we still waiting?   |
+| `error`     | `null`    | Did something go wrong? |
 
 - isLoading starts true, because when the page opens, the data has not arrived yet.
 - Without a loading check, the empty list would flash "No users yet" while the data is on the way. That is a lie to the user.
@@ -605,26 +605,26 @@ With no array, the effect runs after every redraw. The data arrives, setUsers ch
 ### Handling errors
 
 ```markdown
-async function loadUsers() {
-try {
-const response = await fetch("...");
-
-    // fetch does NOT fail on "not found" (404). We check it ourselves.
-    if (!response.ok) {
-      throw new Error("Could not load users");
+    async function loadUsers() {
+    try {
+    const response = await fetch("...");
+    
+        // fetch does NOT fail on "not found" (404). We check it ourselves.
+        if (!response.ok) {
+          throw new Error("Could not load users");
+        }
+    
+        const data = await response.json();
+        setUsers(data);
+    
+    } catch (err) {
+        console.log(err.message); // for the developer
+        setError("Could not load users. Please try again."); // for the user
     }
-
-    const data = await response.json();
-    setUsers(data);
-
-} catch (err) {
-console.log(err.message); // for the developer
-setError("Could not load users. Please try again."); // for the user
-}
-
-// OUTSIDE try and catch, so it runs in both cases
-setIsLoading(false);
-}
+    
+    // OUTSIDE try and catch, so it runs in both cases
+    setIsLoading(false);
+    }
 ```
 
 - If something fails in try, the code jumps to catch and skips the rest of try. If setIsLoading(false) was inside try, the user would see "Loading..." forever after a failure.
