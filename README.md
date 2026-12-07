@@ -645,7 +645,6 @@ async function loadUsers() {
 ))}
 ````
 
-```
 
 ## JSON rules
 
@@ -656,4 +655,4 @@ async function loadUsers() {
 ### Reading is not saving
 
 fetch only reads data. State is only memory for the open page, so a new item added from a form disappears when you reload. To save changes for real, you need a backend and a database.
-```
+
