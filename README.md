@@ -663,6 +663,7 @@ A normal website loads a new page from the server on every click. In React, a re
 
 ```javascript
 npm install react-router-dom
+
 ```
 
 ### The pieces
