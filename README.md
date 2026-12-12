@@ -35,8 +35,8 @@ The exercises live here. The concepts are then applied in my main project, the *
 | 7   | Conditional rendering                     | Essential         | Done   |
 | 8   | Lifting state up + component organization | Essential         | Done   |
 | 9   | `useEffect`                               | Essential         | Done   |
-| 10  | Data fetching + loading/error states      | Essential         |        |
-| 11  | React Router                              | Essential         |        |
+| 10  | Data fetching + loading/error states      | Essential         | Done   |
+| 11  | React Router                              | Essential         | Done   |
 | 12  | `useRef`, derived state                   | Useful            |        |
 | 13  | Custom hooks                              | Useful            |        |
 | 14  | Context API                               | Useful            |        |
@@ -634,16 +634,22 @@ async function loadUsers() {
 
 ### Showing the right thing
 
-````javascript
-```markdown
-{isLoading && <p>Loading...</p>}
-{error && <p>{error}</p>}
-{!isLoading && !error && users.length === 0 && <p>No users yet</p>}
-{!isLoading && !error && users.map((user) => (
-
-  <li key={user.id}>{user.name}</li>
-))}
-````
+```javascript
+{
+  isLoading && <p>Loading...</p>;
+}
+{
+  error && <p>{error}</p>;
+}
+{
+  !isLoading && !error && users.length === 0 && <p>No users yet</p>;
+}
+{
+  !isLoading &&
+    !error &&
+    users.map((user) => <li key={user.id}>{user.name}</li>);
+}
+```
 
 ## JSON rules
 
