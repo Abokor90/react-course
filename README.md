@@ -654,3 +654,96 @@ async function loadUsers() {
 ### Reading is not saving
 
 **fetch** only reads data. State is only memory for the open page, so a new item added from a form disappears when you reload. To save changes for real, you need a backend and a database.
+
+# 11. React Router
+
+### The idea
+
+A normal website loads a new page from the server on every click. In React, a reload would throw away all the state. React Router shows different components for different addresses without reloading the page.
+
+```javascript
+npm install react-router-dom
+```
+
+### The pieces
+
+| React Router Concept | What It Does                                                                          | Example                                       |
+| -------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `BrowserRouter`      | Enables routing in your React application. Wrap `<App />` with it once in `main.jsx`. | `<BrowserRouter><App /></BrowserRouter>`      |
+| `Routes` and `Route` | Define which component should display for a particular URL.                           | `<Route path="/about" element={<About />} />` |
+| `Link`               | Navigates between pages without reloading the browser. Use it instead of `<a>`.       | `<Link to="/about">About</Link>`              |
+| `useParams`          | Reads dynamic values (parameters) from the URL.                                       | `const { id } = useParams();`                 |
+
+```javascript
+// main.jsx: turn routing on for the whole app
+<BrowserRouter>
+<App />
+</BrowserRouter>
+
+// App.jsx
+
+<nav>
+  <Link to="/">Home</Link> | <Link to="/about">About</Link>
+</nav>
+
+<Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/about" element={<About />} />
+  {/* * matches any address that nothing else matched */}
+  <Route path="*" element={<NotFound />} />
+</Routes>
+```
+
+- Things outside <Routes> (like the nav or the heading) show on every page.
+- Routes picks the best matching route. The \* route always loses to a real match, wherever you write it. Writing it last is a good habit for readability.
+
+### Pages that change with the address
+
+A colon makes a placeholder. One route handles /products/1, /products/2, and so on.
+
+```javascript
+<Route path="/products/:id" element={<ProductDetail />} />
+```
+
+```javascript
+function ProductDetail() {
+  const params = useParams(); // for /products/2, params is { id: "2" }
+
+  // The value from the address is ALWAYS a string. Convert it to match a number id.
+  const product = products.find((p) => p.id === Number(params.id));
+
+  // Not found? Stop here and show a message. Without this, product.name crashes.
+  if (!product) {
+    return <p>Product not found</p>;
+  }
+
+  return <h2>{product.name}</h2>;
+}
+```
+
+### Links to those pages
+
+```javascript
+// Build the address from a variable, so it goes in { }
+<Link to={'/products/' + product.id}>{product.name}</Link>
+```
+
+- **key** is only for React, and a component cannot read it. To use the id inside a child, send it as a normal prop too (id={expense.id}).
+- In the child, id is its own variable (not expense.id). Build the address with "/expenses/" + id.
+
+## Loading before "not found"
+
+When the page is opened by typing an address, the data has not arrived yet, so the list is empty and .find() gives undefined. "Not found" would flash even though the item exists. Check loading first:
+
+```javascript
+if (isLoading) return <p>Loading...</p>;
+if (!expense) return <p>Expense not found</p>;
+```
+
+### Where the state lives
+
+- Keep the state in App, which stays on the screen. A route's content is removed when you leave it, and its state is lost with it.
+- Pass what a page needs down as props: <ExpenseDetail expenses={expenses} isLoading={isLoading} />. The prop name must match what the component expects.
+- Clicking a Link does not reload the page, so the state stays (a new item is still there).
+- Typing an address in the browser bar does reload the page, so the state is wiped and the data is fetched again.
+- Give the user a way back: <Link to="/">Back to all expenses</Link>, also on the "not found" page.
